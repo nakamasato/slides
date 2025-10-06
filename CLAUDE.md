@@ -9,33 +9,49 @@
 ## ディレクトリ構造
 
 ```
-├── .claude/commands/    # カスタムコマンド
-├── .images/            # 画像アセット（ロゴ、背景など）
-├── themes/             # カスタムCSSテーマ
-├── input/              # 入力ファイル（アウトライン、要件）
-├── output/             # 生成されたスライド
-├── resources/          # 参考資料（過去の記事、ブログ）
-└── YYYYMMDD_template.md # スライドテンプレート
+├── .claude/commands/        # カスタムコマンド
+├── common/                  # 共通リソース
+│   ├── themes/             # 共通テーマ（theme.css, theme-light.css）
+│   └── images/             # 共通画像アセット
+├── slides/                  # スライドごとのディレクトリ
+│   ├── YYYY-MM-DD-topic/   # 各プレゼンテーション
+│   │   ├── input/          # 入力ファイル（アウトライン、要件）
+│   │   ├── output/         # 生成されたスライド（.md, .pdf, .html）
+│   │   ├── resources/      # 参考資料（過去の記事、ブログ）
+│   │   └── themes/         # スライド固有のテーマ（オプション）
+│   └── ...
+├── templates/               # テンプレート
+│   └── slide_template.md   # スライドテンプレート
+├── CLAUDE.md
+└── README.md
 ```
 
 ## スライド作成フロー
 
-### 1. 入力の準備
-ユーザーが `input/` ディレクトリに以下の情報を含むMarkdownファイルを配置：
+### 1. 新しいスライドディレクトリの作成
+```bash
+mkdir -p slides/YYYY-MM-DD-topic/{input,output,resources,themes}
+```
+
+### 2. 入力の準備
+ユーザーが `slides/YYYY-MM-DD-topic/input/` ディレクトリに以下の情報を含むMarkdownファイルを配置：
 - プレゼンテーションのタイトル
 - 目的と対象者
 - 主要なポイント・アジェンダ
 - 必要な図表やデータ
 
-### 2. スライド生成
-1. テンプレートファイル（`YYYYMMDD_template.md`）をベースに使用
+### 3. スライド生成
+1. テンプレートファイル（`templates/slide_template.md`）をベースに使用
 2. 入力ファイルの内容を解析
 3. 適切なセクションに内容を配置
 4. 必要に応じてMermaid図表やコードブロックを追加
+5. `slides/YYYY-MM-DD-topic/output/` に出力
 
-### 3. スタイリング
-- `themes/theme.css`のカスタムテーマを適用（作成後）
-- 画像アセットの適切な配置
+### 4. スタイリング
+- `common/themes/theme.css` または `common/themes/theme-light.css` を使用
+- スライド固有のテーマが必要な場合は `slides/YYYY-MM-DD-topic/themes/` に配置
+- 共通画像は `common/images/` から参照
+- スライド固有の画像は `slides/YYYY-MM-DD-topic/resources/` に配置
 - 一貫性のあるレイアウトとデザイン
 
 ## Marp記法の重要なポイント
@@ -76,7 +92,8 @@ footer: 'フッターテキスト'
 ### 2. ビジュアル要素
 - 適切な図表の使用（Mermaid、表、グラフ）
 - コードブロックには適切なシンタックスハイライトを使用
-- 画像は `.images/` ディレクトリから参照
+- 共通画像は `common/images/` ディレクトリから参照
+- スライド固有の画像は各スライドの `resources/` ディレクトリから参照
 
 ### 3. テキストの原則
 - 1スライドに1つの主要メッセージ
@@ -103,14 +120,17 @@ footer: 'フッターテキスト'
 ## よく使うMarpコマンド
 
 ```bash
-# プレビュー
-marp --preview output/presentation.md
+# プレビュー（共通テーマ使用）
+marp --preview slides/YYYY-MM-DD-topic/output/presentation.md --theme common/themes/theme.css
 
-# PDF出力
-marp output/presentation.md --pdf --theme themes/theme.css --allow-local-files
+# PDF出力（共通テーマ使用）
+marp slides/YYYY-MM-DD-topic/output/presentation.md --pdf --theme common/themes/theme.css --allow-local-files
 
-# カスタムテーマ適用
-marp output/presentation.md --theme themes/theme.css --pdf --allow-local-files
+# PDF出力（ライトテーマ使用）
+marp slides/YYYY-MM-DD-topic/output/presentation.md --pdf --theme common/themes/theme-light.css --allow-local-files
+
+# スライド固有のテーマを使用
+marp slides/YYYY-MM-DD-topic/output/presentation.md --pdf --theme slides/YYYY-MM-DD-topic/themes/custom.css --allow-local-files
 ```
 
 ## トラブルシューティング
