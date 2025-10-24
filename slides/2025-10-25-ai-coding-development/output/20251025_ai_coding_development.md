@@ -1,6 +1,6 @@
 ---
 marp: true
-theme: default
+theme: custom-compact
 paginate: true
 header: 'AIコーディングで開発した業務報告書自動生成アプリ'
 footer: '© 2025'
