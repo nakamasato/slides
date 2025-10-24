@@ -23,10 +23,9 @@ footer: '© 2025'
 - 興味: 業務効率化、AI活用、開発生産性向上
 
 ## 本日お話しすること
-2. 🚀 **開発したアプリケーション全体像**
-3. 🤖 **生成AIツールでの開発フロー**
-4. 🏗️ **システムアーキテクチャと実装**
-5. 💡 **実践的なTipsと今後の展望**
+1. 🚀 **開発したアプリケーション**
+2. 🤖 **生成AIツールでの開発フロー**
+3. 💡 **実践的なTips**
 
 ---
 
@@ -42,20 +41,18 @@ footer: '© 2025'
 
 ### システムの流れ
 
-```mermaid
-flowchart LR
-    A[Slack<br/>日報投稿] --> B[収集・解析<br/>Engine]
-    B --> C[AI要約<br/>OpenAI]
-    B --> D[Report<br/>Generator]
-    C --> D
-    D --> E[Google Sheets<br/>自動更新]
-```
+1. 特定絵文字でのSlack日報
+1. Slackメッセージ収集
+1. AI構造化
+1. 業務報告書生成
+1. Slack投稿
+
 
 ---
 
 # 解決したかった課題
 
-## Before 😰 形骸化した運用
+## Before 😰 活用されない業務報告書のために
 
 - 書く側: Spreadsheet開くのがめんどくさいし忘れがち
 - 見る側: 分散したSpreadsheetでほとんど見ない
@@ -63,7 +60,7 @@ flowchart LR
 → **悪循環**
 
 
-## After 🎉 自動化による可視化
+## After 🎉 自動化による作業簡易化・改善
 
 - 書くのが簡単: **Slackに日報投稿するだけ**
 - 見るのが簡単: **自動で業務報告書を生成・集約**
@@ -104,8 +101,8 @@ flowchart LR
     - 時刻修正メッセージもパース可能
 - 業務内容、成果、課題、次回アクションを自動抽出
 
-## 2. 📊 多様な出力形式
-- **Google Sheets**: 月次レポート自動生成
+## 2. 📊 出力形式
+- **Google Spreadsheets**: 月次レポート自動生成
 - **Slack**: 集約結果の通知
 - **stdout**: デバッグ・確認用
 
@@ -140,107 +137,118 @@ flowchart LR
 
 ---
 
-# 生成AIツールの活用
+# AIを活用した開発フロー
 
-## 使用したAIツール
+## 5つのステップで実現
 
-- **Claude Desktop**: アイデア出し、仕様策定、PRD作成
-  → 仕様書を15分~30分程度で作成
-- **Claude Code**:
-  - PoC実装 (Slackメッセージ収集&Slackまとめ投稿) → 1時間で完了
-  - 細かい調整、Spreadsheet連携 → 数時間ずつくらい
-- **OpenAI API**: Structured Outputで構造化
-  → 精度高く構造化に成功
+1. **Claude Desktopで壁打ち** - 機能要件を詰める
+2. **機能要件書の作成** - アーティファクトで整理
+3. **Claude Codeで初期実装** - PoC完成まで1時間
+4. **PoC実行と検証** - 実際に動かして確認
+5. **継続的な改善** - 細かい機能追加と調整
 
 ---
 
-# 開発フローの革新
+# Step 1: Claude Desktopで壁打ち
 
-## 従来の開発 vs AIコーディング
+## 最初の問いかけ
 
-| フェーズ | 従来 | AIコーディング |
-|---------|------|----------------|
-| 仕様検討 | 2-3日 | **2-3時間**（Claude Desktop） |
-| API調査 | 1日 | **0分**（ドキュメントリンクを渡すだけ） |
-| 実装 | 3-4日 | **4-5時間**（Claude Code） |
-| テスト | 1日 | **1時間**（テストコードも生成） |
-| **合計** | **約1週間** | **約1日** |
+> ソフトウェアの設計をしたいです。
+> - 必要なClient: Slack App, Google Service Account
+> - 設定: User情報、Spreadsheet ID
+> - 実行: 月次一括生成、差分更新
+>
+> どんな構成がいいでしょうか？
+> Python/Golang/TypeScriptどれが楽そうか教えて下さい。
 
----
+## 対話を重ねて要件を明確化
 
-# 実装の全体像
+- ふわっとしたアイデアから具体的な要件へ
+- 技術スタックの選定理由を確認
+- 実装の難易度を把握
 
-```python
-# ディレクトリ構造
-work-recorder/
-├── src/
-│   ├── api/           # REST API (FastAPI)
-│   ├── clients/       # 外部サービス連携
-│   │   ├── slack.py   # Slack API クライアント
-│   │   └── sheets.py  # Google Sheets クライアント
-│   ├── processors/    # ビジネスロジック
-│   │   ├── ai.py      # AI要約処理
-│   │   └── report.py  # レポート生成
-│   └── writers/       # 出力先の抽象化
-│       ├── base.py    # OutputWriter 基底クラス
-│       ├── sheets.py  # SpreadsheetWriter
-│       └── slack.py   # SlackWriter
-├── config/
-│   └── users.yaml     # ユーザー設定
-└── tests/            # 自動テスト
-```
+**所要時間: 15-30分**
 
 ---
 
-# 技術的な実装詳細
+# Step 2: 機能要件書の作成
 
-## 疎結合アーキテクチャ
+## Claude Desktopのアーティファクトで整理
 
-```python
-# 出力先を抽象化 - 拡張性の高い設計
-class OutputWriter(ABC):
-    @abstractmethod
-    def write(self, report: WorkReport) -> None:
-        pass
+指示例：
+> このソフトウェアのSpecをMarkdownファイルにまとめてください
+> 機能要件だけに絞ってください。
 
-class SpreadsheetWriter(OutputWriter):
-    def write(self, report: WorkReport):
-        # Google Sheets API実装
+## 成果物
 
-class SlackWriter(OutputWriter):
-    def write(self, report: WorkReport):
-        # Slack API実装
+**「Daily Report Automation - 機能要件書」**
+- 明確な仕様書が完成
+- 実装の指針となる
+- Claude Codeへの引き継ぎ資料
 
-# 使用例 - 出力先の切り替えが容易
-writer = SpreadsheetWriter() if output_type == "sheets" else SlackWriter()
-writer.write(report)
-```
+**所要時間: 15-30分**
 
 ---
 
-# OpenAI Structured Outputの活用
+# Step 3: Claude Codeで初期実装
 
-```python
-class WorkReport(BaseModel):
-    date: str
-    work_hours: List[WorkSession]
-    total_hours: float
-    summary: str
-    achievements: str
-    issues: Optional[str]
-    next_actions: Optional[str]
+## 準備
 
-# AIに構造化を依頼
-completion = client.beta.chat.completions.parse(
-    model="gpt-4o-mini",
-    messages=[
-        {"role": "system", "content": "日報から構造化データを生成"},
-        {"role": "user", "content": slack_messages}
-    ],
-    response_format=WorkReport
-)
-# 100%型安全な構造化データが返却される！
-```
+1. **Python-Template**から新規リポジトリ作成
+   - テスト環境、CI/CD設定済み
+   - 毎回同じ部分を生成させない
+
+2. **Claude Code起動**
+   - 機能要件書を渡す
+   - 「この要件で初期実装して」
+
+## 初期実装完了
+
+- Slackメッセージ収集
+- Slackまとめ投稿
+
+**所要時間: 1時間**
+
+---
+
+# Step 4: PoC実行と検証
+
+## 実際に動かしてみる
+
+1. **Slackアプリ作成・連携**
+    - トークン取得
+    - 必要な権限を付与
+
+2. **実行して動作確認**
+    - 実際のSlackメッセージで試す
+    - 出力結果をチェック
+
+3. **GitHub Actionsで定期実行**
+    - 自動化の確認
+    - 実運用に向けた検証
+
+**所要時間: 数時間**
+
+---
+
+# Step 5: 継続的な改善サイクル
+
+## 改善と機能追加を繰り返す
+
+### Structured Outputの精度改善
+- 精度が低い → Issueに記録
+- Claude Codeで改善実装
+
+### Google Spreadsheet連携
+- 新機能の追加実装
+- 数時間で完了
+
+### 細かい調整
+- エラーハンドリング
+- ログ出力の改善
+- UI/UXの向上
+
+**各機能: 数時間ずつ**
 
 ---
 
@@ -305,15 +313,11 @@ completion = client.beta.chat.completions.parse(
 
 # 今後の拡張計画
 
-## Phase 1: 情報源の拡大
-- 🔗 GitHub活動の自動取得
-- 📝 ドキュメント更新の追跡
-- 💬 複数Slackチャンネル対応
+## Phase 1: Slack AppでのChatBot化
+- 🔗 対話的に業務報告書を確認・更新・修正
 
-## Phase 2: チームコラボレーション
-- 📢 成果の共有チャンネル投稿
-- 🎉 月末ねぎらいメッセージ自動生成
-- 📊 チーム全体ダッシュボード
+## Phase 2: データソース拡張
+- 📢 GitHubやJiraなどの活動も自動連携
 
 ## Phase 3: 振り返り支援
 - 📈 週次・月次振り返りレポート
@@ -351,21 +355,19 @@ git clone https://github.com/your/python-template
 
 # プロダクト開発もAIで加速
 
-## 🎨 この発表資料もClaude Desktopで作成
+## アイデアから設計書へ
 
 ### 作成プロセス
 1. **要望を伝える**: 「Marpで発表資料を作りたい」
-2. **構成の相談**: システムアーキテクチャ図を含めて
-3. **生成と改善**: フィードバックを基に修正
+2. **構成の相談**: システムアーキテクチャ考えて
+3. **生成と改善**: 機能の明確可
 
-### 結果
-- ✅ Marp対応のMarkdownを直接生成
-- ✅ テキストベースのアーキテクチャ図
-- ✅ プレゼン構成の改善提案も含めて完成
+## 設計書から実装へ
+- **テンプレートレポジトリ**を使って初期設定をスキップ
+- 設計書ベースにClaude Codeで**初期実装**
 
-## 💡 PRD（製品要求仕様書）もAIで
-- ふわっとしたアイデアから構造化された仕様書へ
-- ステークホルダー向けの説明資料も自動生成可能
+## 初期実装から改善Phase
+- **GH issue**の活用 + **Claude slash command** `/resolve-gh-issue`で開発スピード加速
 
 ---
 
@@ -387,62 +389,6 @@ git clone https://github.com/your/python-template
 
 ---
 
-# これからのエンジニアリング
-
-## 🌟 パラダイムシフト
-
-| これまで | これから |
-|---------|----------|
-| 実装スキルが重要 | **何を作るか**が重要 |
-| 調査に時間をかける | URLを渡して即実装 |
-| 完璧を求めて遅延 | まず動かして改善 |
-| 個人の経験に依存 | AIの知識を活用 |
-
-## 💭 最も伝えたいこと
-
-### **「アイデアが浮かんだら、まず作ってみる」**
-
-- 失敗してもすぐに作り直せる時代
-- 繰り返すことで勘所が身につく
-- 重要なのは**発想力と実行力**
-
----
-
-<!-- _class: lead -->
-
-# Q&A
-
-## よくある質問
-
-- 🤖 **AIツールの選定基準は？**
-- 🔒 **セキュリティ面での配慮は？**
-- 📦 **テンプレートリポジトリの詳細は？**
-- ✅ **生成されたコードの品質管理は？**
-- 💼 **他の業務への応用例は？**
-
-### ご質問・ご意見をお聞かせください
-
----
-
-# 参考情報とリソース
-
-## 🛠️ 使用したツール・技術
-- **Claude Desktop / Claude Code**: AI開発支援
-- **OpenAI Structured Output**: 構造化データ生成
-- **Slack API**: メッセージ取得・投稿
-- **Google Sheets API**: スプレッドシート操作
-- **Python + FastAPI**: バックエンド実装
-
-## 📚 ドキュメント
-- [OpenAI Structured Outputs](https://platform.openai.com/docs/guides/structured-outputs)
-- [Slack API Documentation](https://api.slack.com/)
-- [Google Sheets API](https://developers.google.com/sheets/api)
-
-## 💻 GitHubリポジトリ
-`github.com/your-org/work-recorder` (準備中)
-
----
-
 <!-- _class: lead -->
 
 # ありがとうございました！
@@ -451,9 +397,5 @@ git clone https://github.com/your/python-template
 
 ### AIコーディングで開発速度10倍
 ### アイデアを即座に形にできる時代へ
-
-#### Contact
-- GitHub: @your-github
-- Email: your-email@example.com
 
 #### Let's build something amazing with AI! 🚀
