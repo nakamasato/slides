@@ -287,7 +287,10 @@ section.lead h4 {
 
 /* コードブロックを大きくするクラス */
 section.large-code pre {
-  font-size: 1.05em; /* 1.5倍 */
+  font-size: 1.05em;
+  max-width: 85%;
+  width: 85%;
+  margin: 0.4em auto;
 }
 
 section.large-code pre code {

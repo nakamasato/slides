@@ -108,16 +108,44 @@ footer: '© 2025'
 
 ---
 
-# 実際の動作デモ
+# 実際の使い方
 
 ## Slackでの日報投稿例
 
-通常ケース: :start: と :end:の絵文字で
+通常ケース: :start: と :end:の絵文字で始業と就業を記録
 ![w:600](../resources/slack-message-example-2.png)
 
 はじめと終わりを書き忘れたときは直接時間を書く
 ![w:600](../resources/slack-message-example-1.png)
 
+
+---
+
+<!-- _class: large-code -->
+
+# 今回開発したアプリを実行
+
+## コマンドライン実行例
+
+```bash
+# 特定ユーザーの月次レポート（標準出力）
+uv run work-recorder --mode monthly --user tanaka --year 2025 --month 10
+```
+
+```bash
+# 全ユーザーの月次レポート
+uv run work-recorder --mode monthly --all-users --year 2025 --month 10
+```
+
+```bash
+# Google Sheetsに書き込み
+uv run work-recorder --mode monthly --user tanaka --output sheets
+```
+
+```bash
+# Slackチャンネルに送信
+uv run work-recorder --mode monthly --user tanaka --output slack
+```
 
 ---
 
