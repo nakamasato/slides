@@ -52,10 +52,10 @@ footer: '© 2025'
 
 # 解決したかった課題
 
-## Before 😰 活用されない業務報告書のために
+## Before 😰 活用されない業務報告書
 
-- 書く側: Spreadsheet開くのがめんどくさいし忘れがち
-- 見る側: 分散したSpreadsheetでほとんど見ない
+- 書く側: 書かないといけないから書くけど、Spreadsheet開くのがめんどくさいし忘れがち
+- 見る側: 分散したSpreadsheetで確認するのが大変で、実際見てない
 - 結果: 殆ど見られないものを頑張って書く意味ない
 → **悪循環**
 
@@ -64,31 +64,23 @@ footer: '© 2025'
 
 - 書くのが簡単: **Slackに日報投稿するだけ**
 - 見るのが簡単: **自動で業務報告書を生成・集約**
-- 結果: **Actionに結びつきやすい** (e.g. サポート体制改善、タスク管理改善、etc)
+- 結果: **Actionに結びつきやすい** (e.g. 宣言効果、サポート体制改善、タスク管理改善、etc)
 
 ---
 
 # システムアーキテクチャ
 
-```
-┌─────────────────────────────────────────────────────────┐
-│                     CLI / REST API                       │
-├─────────────────────────────────────────────────────────┤
-│                    Core Components                       │
-│  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐ │
-│  │ SlackClient  │  │ AIProcessor  │  │OutputWriter  │ │
-│  │              │  │              │  │              │ │
-│  │・fetch msgs  │  │・summarize   │  │・to_sheets   │ │
-│  │・extract     │  │・structure   │  │・to_slack    │ │
-│  │  work hours  │  │  output      │  │・to_stdout   │ │
-│  └──────────────┘  └──────────────┘  └──────────────┘ │
-├─────────────────────────────────────────────────────────┤
-│                    External Services                     │
-│  ┌──────────┐  ┌──────────┐  ┌──────────┐  ┌────────┐ │
-│  │Slack API │  │OpenAI API│  │Sheets API│  │Claude  │ │
-│  └──────────┘  └──────────┘  └──────────┘  └────────┘ │
-└─────────────────────────────────────────────────────────┘
-```
+<style scoped>
+img {
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+  margin-top: 4em;
+  margin-bottom: auto;
+}
+</style>
+
+![w:80%](../resources/system-architecture.png)
 
 ---
 
@@ -179,6 +171,8 @@ uv run work-recorder --mode monthly --user tanaka --output slack
 
 # Step 1: Claude Desktopで壁打ち
 
+![bg right:40% fit](../resources/claude-desktop-chat.png)
+
 ## 最初の問いかけ
 
 > ソフトウェアの設計をしたいです。
@@ -200,6 +194,8 @@ uv run work-recorder --mode monthly --user tanaka --output slack
 ---
 
 # Step 2: 機能要件書の作成
+
+![bg right:40% fit](../resources/claude-artifact-spec.png)
 
 ## Claude Desktopのアーティファクトで整理
 
@@ -241,6 +237,8 @@ uv run work-recorder --mode monthly --user tanaka --output slack
 
 # Step 4: PoC実行と検証
 
+![bg right:40% fit](../resources/slack-work-record-output.png)
+
 ## 実際に動かしてみる
 
 1. **Slackアプリ作成・連携**
@@ -260,6 +258,8 @@ uv run work-recorder --mode monthly --user tanaka --output slack
 ---
 
 # Step 5: 継続的な改善サイクル
+
+![bg right:40% fit](../resources/github-issue-improvement.png)
 
 ## 改善と機能追加を繰り返す
 
@@ -284,7 +284,7 @@ uv run work-recorder --mode monthly --user tanaka --output slack
 
 ## 成功例1: ドキュメントリンクを渡すだけ
 
-![bg right:32% fit](../resources/openai-structured-output-docs.png)
+![bg right:40% fit](../resources/openai-structured-output-docs.png)
 
 ### 指示
 「OpenAI Structured Outputのドキュメント（URL）を参考に実装して」
@@ -306,9 +306,6 @@ uv run work-recorder --mode monthly --user tanaka --output slack
 - **Slack Client**（メッセージ取得、投稿）
 - **Google Sheets API**（認証、書き込み）
 
-### 開発方法
-Claude Codeに「Slack APIとGoogle Sheets APIを使って実装して」と指示
-
 ### 結果
 ✅ **一度もドキュメントを調べずに実装完了**
 ✅ 認証、エラーハンドリング、ページング処理も全て自動生成
@@ -322,110 +319,77 @@ Claude Codeに「Slack APIとGoogle Sheets APIを使って実装して」と指�
 | 課題 | 原因 | 解決方法 |
 |------|------|----------|
 | Slack権限エラー | User TokenとBot Tokenの使い分け | 人間の知見で解決 |
-| 認証の実装 | ADC vs Service Account | ドキュメント確認 |
-| パフォーマンス | 大量メッセージの処理 | バッチ処理に変更 |
+| 認証の実装 | GCP ADC vs Service Account | 明示的な指示が必要 |
 
 ## 📚 得られた知見
-- **AIは実装は得意、設計判断は人間が必要**
-- **公式ドキュメントのURLを渡すのが最も効果的**
-- **生成コードのレビューは必須**
+- AIは実装は得意、設計判断は人間が必要
+- AIが思い通り実装してないときは、直接**公式ドキュメントのURLを渡す**のが効果的
+- 生成コードの**レビューは必須**
 
 ---
 
 # 現在の成果
 
-## 📊 定量的な成果
+## 📊 成果
 
-| 指標 | Before | After | 改善率 |
-|------|--------|-------|--------|
-| 開発期間 | 1週間 | **1日** | **86%削減** |
-| API調査時間 | 8時間 | **0時間** | **100%削減** |
-| コード行数 | 手書き1000行 | **AI生成800行** | 作業量80%削減 |
-| テストカバレッジ | 0% | **75%** | - |
+- 隙間時間だけで業務報告書自動化ツールが完成
+- 各タスクにどれくらい時間を使っているか可視化
 
 ## ✅ 実装済み機能
 - Slack日報の自動収集
 - AI構造化とレポート生成
 - Google Sheets自動更新
-- REST API提供
 
 ---
 
 # 今後の拡張計画
 
-## Phase 1: Slack AppでのChatBot化
-- 🔗 対話的に業務報告書を確認・更新・修正
+## Phase 1: ChatBot化
+
+- LLMを活用して、対話的に業務報告書を確認・修正
 
 ## Phase 2: データソース拡張
-- 📢 GitHubやJiraなどの活動も自動連携
+- GitHubやJiraなどの活動も自動連携
 
 ## Phase 3: 振り返り支援
-- 📈 週次・月次振り返りレポート
-- ⏱️ 時間配分の可視化とアドバイス
-- 🎯 プロジェクトベース進捗まとめ
+- 週次・月次振り返りレポート
+- 時間配分の可視化とアドバイス
+- プロジェクトベース進捗まとめ
 
 ---
 
 # 実践的なAIコーディングTips
 
-## 明日から使える3つのステップ
+## 使える3つのTips
 
 ### 1️⃣ AIと壁打ちして仕様を固める
-```
-You: 「Slackの日報から業務報告書を自動生成したい」
-AI:  「具体的にどんな情報を抽出しますか？」
-You: 「勤務時間と業務内容を...」
-→ 対話を重ねて仕様が明確に
-```
+- 言語化できていないアイデアを具体化して仕様に落とす
+- 対話を重ねて仕様が明確に
 
-### 2️⃣ テンプレートリポジトリの活用
-```bash
-# python-templateを使えば基本構成は完成
-git clone https://github.com/your/python-template
-# あとは業務ロジックに集中できる
-```
+### 2️⃣ AIコーディングの知見の蓄積
+
+- テンプレートリポジトリの活用
+    - 新しいアプリを作るたびにテンプレート（知見）を育てていく
+    → 初期開発コストの削減
+- Slash Command/Subagentsの作成
+    - いつも使うコマンドやAgentsを定義して使えるようにしておく
+    - 例. `/resolve-gh-issue`, `/pr-update`, etc
 
 ### 3️⃣ 公式ドキュメントのURL活用
-```
-「このAPIドキュメント（URL）を参考に実装して」
-→ 最新仕様に準拠したコードが生成される
-```
+- 「このAPIドキュメント（URL）を参考に実装して」のように実装を指定
 
 ---
-
-# プロダクト開発もAIで加速
-
-## アイデアから設計書へ
-
-### 作成プロセス
-1. **要望を伝える**: 「Marpで発表資料を作りたい」
-2. **構成の相談**: システムアーキテクチャ考えて
-3. **生成と改善**: 機能の明確可
-
-## 設計書から実装へ
-- **テンプレートレポジトリ**を使って初期設定をスキップ
-- 設計書ベースにClaude Codeで**初期実装**
-
-## 初期実装から改善Phase
-- **GH issue**の活用 + **Claude slash command** `/resolve-gh-issue`で開発スピード加速
-
----
-
-<!-- _class: lead -->
 
 # まとめ
 
 ## 🚀 AIコーディングがもたらしたもの
 
-### **アイデア → 実装まで1週間**
-### ↓
-### **アイデア → 翌日には動く**
+**アイデア → その日には動くものができる**
 
 ## 成功のポイント
 ✅ AIとの対話で仕様を明確化
-✅ 公式ドキュメントを直接AIに渡す
-✅ 疎結合な設計で保守性確保
-✅ 生成コードは必ずレビュー
+✅ AIコーディングの知見蓄積 (template repo, slash command, subagents)
+✅ アイデア→仕様→実装のサイクルを回しまくる
 
 ---
 
@@ -433,9 +397,4 @@ git clone https://github.com/your/python-template
 
 # ありがとうございました！
 
-## 🎯 Take Home Message
-
-### AIコーディングで開発速度10倍
-### アイデアを即座に形にできる時代へ
-
-#### Let's build something amazing with AI! 🚀
+## AIで爆速アプリ開発を楽しみましょう！

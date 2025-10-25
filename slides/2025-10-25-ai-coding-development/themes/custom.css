@@ -300,5 +300,5 @@ section.large-code pre code {
 
 /* 背景画像の余白調整 */
 section[data-marpit-advanced-background="background"] {
-  background-position: left center !important;
+  background-position: 10% center !important;
 }
