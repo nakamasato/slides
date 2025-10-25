@@ -27,64 +27,91 @@ cd slides
 
 ## 使い方
 
-### 1. `input/YYYYMMDD_xxxx.md`に内容を書く
+### 1. 新しいスライドディレクトリの作成
+
+```bash
+mkdir -p slides/YYYY-MM-DD-topic/{input,output,resources,themes}
+```
+
+### 2. `slides/YYYY-MM-DD-topic/input/`に内容を書く
 
 - 話したい内容や、関連のリンクなどを書く
 - プレゼンの長さやターゲットなども書く
 
-### 2. 入力ファイルからの生成（Claude Code使用）
+### 3. 入力ファイルからの生成（Claude Code使用）
 
 Claude Codeでコマンドを実行
 
 ```
-/project:generate-slides input/YYYYMMDD_your_topic.md
+/project:generate-slides slides/YYYY-MM-DD-topic/input/topic.md
 ```
 
-生成されたファイルは `output/` ディレクトリに保存されます。
+生成されたファイルは `slides/YYYY-MM-DD-topic/output/` ディレクトリに保存されます。
 
-### 3. プレビューとエクスポート
+### 4. プレビューとエクスポート
 
 ```bash
-# プレビュー（テーマ適用）
-marp --preview output/YYYYMMDD_your_topic.md --theme themes/theme.css
+# プレビュー（共通テーマ適用）
+marp --preview slides/YYYY-MM-DD-topic/output/presentation.md --theme common/themes/theme.css
 
-# PDF出力（テーマ適用）
-marp output/YYYYMMDD_your_topic.md --pdf --theme themes/theme.css --allow-local-files
+# PDF出力（共通テーマ適用）
+marp slides/YYYY-MM-DD-topic/output/presentation.md --pdf --theme common/themes/theme.css --allow-local-files
 
-# HTML出力（テーマ適用）
-marp output/YYYYMMDD_your_topic.md --html --theme themes/theme.css --allow-local-files
+# PDF出力（ライトテーマ適用）
+marp slides/YYYY-MM-DD-topic/output/presentation.md --pdf --theme common/themes/theme-light.css --allow-local-files
+
+# HTML出力（共通テーマ適用）
+marp slides/YYYY-MM-DD-topic/output/presentation.md --html --theme common/themes/theme.css --allow-local-files
 ```
 
 ## ディレクトリ構造
 
 ```
 .
-├── .claude/                # Claude Code設定
-│   └── commands/          # カスタムコマンド
-├── .images/               # 画像アセット
-│   ├── background.png    # 背景画像
-│   ├── logo_primary.png  # メインロゴ
-│   └── logo_vertical.png # 縦型ロゴ
-├── themes/                # カスタムテーマ
-│   └── theme.css         # CSSテーマファイル（作成予定）
-├── input/                 # 入力ファイル
-│   └── input-example.md  # 入力例
-├── output/                # 生成されたスライド
-│   ├── output-example.md # 出力例
-│   └── *.pdf            # PDFファイル
-├── resources/             # 参考資料
-├── YYYYMMDD_template.md   # マスターテンプレート
-└── CLAUDE.md             # Claude Code用ガイド
+├── .claude/                     # Claude Code設定
+│   └── commands/               # カスタムコマンド
+├── common/                      # 共通リソース
+│   ├── themes/                 # 共通テーマ
+│   │   ├── theme.css          # ダークテーマ
+│   │   └── theme-light.css    # ライトテーマ
+│   └── images/                 # 共通画像アセット
+│       ├── architecture-containers.png
+│       └── extension-install.png
+├── slides/                      # スライドごとのディレクトリ
+│   ├── 2025-07-27-devcontainer/ # 例: Dev Containerについてのスライド
+│   │   ├── input/              # 入力ファイル
+│   │   ├── output/             # 生成されたスライド
+│   │   ├── resources/          # スライド固有のリソース
+│   │   └── themes/             # スライド固有のテーマ（オプション）
+│   └── 2025-10-25-study-session/ # 例: 勉強会用スライド
+│       ├── input/
+│       ├── output/
+│       ├── resources/
+│       └── themes/
+├── templates/                   # テンプレート
+│   └── slide_template.md       # スライドテンプレート
+├── CLAUDE.md                    # Claude Code用ガイド
+└── README.md
 ```
 
 ## カスタマイズ
 
 ### テーマの設定
 
-`themes/theme.css`にカスタムCSSを定義することで、独自のデザインを適用できます：
+#### 共通テーマの使用
+
+`common/themes/`にある共通テーマ（theme.css、theme-light.css）を使用：
+
+```bash
+marp slides/YYYY-MM-DD-topic/output/presentation.md --theme common/themes/theme.css --pdf --allow-local-files
+```
+
+#### スライド固有のテーマ
+
+特定のスライドだけ異なるデザインにしたい場合：
 
 ```css
-/* themes/theme.css */
+/* slides/YYYY-MM-DD-topic/themes/custom.css */
 @theme custom {
   @import 'default';
 
@@ -101,19 +128,31 @@ marp output/YYYYMMDD_your_topic.md --html --theme themes/theme.css --allow-local
 
 ### 画像アセットの追加
 
-`.images/`ディレクトリに画像を配置し、スライドから参照：
+#### 共通画像
+
+全スライドで使用する画像は `common/images/` に配置：
 
 ```markdown
-![bg](.images/background.png)
-![logo](.images/logo_primary.png)
+![bg](../../common/images/background.png)
+![logo](../../common/images/logo.png)
+```
+
+#### スライド固有の画像
+
+特定のスライドでのみ使用する画像は `slides/YYYY-MM-DD-topic/resources/` に配置：
+
+```markdown
+![diagram](resources/diagram.png)
 ```
 
 ## ベストプラクティス
 
-1. **命名規則**: `YYYYMMDD_title.md`形式でファイル名を付ける
+1. **命名規則**: ディレクトリは `YYYY-MM-DD-topic` 形式、ファイルは `YYYYMMDD_title.md` 形式
 2. **バージョン管理**: 重要なプレゼンテーションはGitで管理
 3. **画像最適化**: 画像は適切なサイズに圧縮
-4. **テンプレート活用**: 基本構造は常にテンプレートから開始
+4. **テンプレート活用**: 基本構造は常に `templates/slide_template.md` から開始
+5. **共通リソース活用**: 再利用可能な画像やテーマは `common/` に配置
+6. **スライド固有のリソース**: 特定のスライドでのみ使用するファイルは各スライドディレクトリ内に配置
 
 ## トラブルシューティング
 
