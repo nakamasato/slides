@@ -297,3 +297,8 @@ section.large-code pre code {
   font-size: 1.2em;
   line-height: 1.4;
 }
+
+/* 背景画像の余白調整 */
+section[data-marpit-advanced-background="background"] {
+  background-position: left center !important;
+}

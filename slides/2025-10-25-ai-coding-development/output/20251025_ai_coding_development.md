@@ -284,22 +284,34 @@ uv run work-recorder --mode monthly --user tanaka --output slack
 
 ## 成功例1: ドキュメントリンクを渡すだけ
 
+![bg right:32% fit](../resources/openai-structured-output-docs.png)
+
 ### 指示
 「OpenAI Structured Outputのドキュメント（URL）を参考に実装して」
 
+<small>https://platform.openai.com/docs/guides/structured-outputs</small>
+
 ### 結果
 ✅ 適切なPydanticモデル定義
-✅ エラーハンドリング込みの実装
+✅ エラーハンドリング込み
 ✅ 型安全なレスポンス処理
+
+---
 
 ## 成功例2: API統合ゼロコスト
 
+![bg right:40% fit](../resources/slack-client-code.png)
+
 ### 必要だったAPI
-- Slack Client（メッセージ取得、投稿）
-- Google Sheets API（認証、書き込み）
+- **Slack Client**（メッセージ取得、投稿）
+- **Google Sheets API**（認証、書き込み）
+
+### 開発方法
+Claude Codeに「Slack APIとGoogle Sheets APIを使って実装して」と指示
 
 ### 結果
-**一度もドキュメントを調べずに実装完了** 🚀
+✅ **一度もドキュメントを調べずに実装完了**
+✅ 認証、エラーハンドリング、ページング処理も全て自動生成
 
 ---
 
